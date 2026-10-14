@@ -13,8 +13,10 @@
         }
 
         body {
-            font-family: Arial, sans-serif;
-            line-height: 1.6;
+            font-family: 'PT Sans', Arial, sans-serif;
+            line-height: 1.65;
+            background: #f4f7f8;
+            color: #172b3a;
             transition: background-color 0.3s ease, color 0.3s ease;
             margin: 0;
         }
@@ -28,32 +30,36 @@
         /* Первая секция с изображением */
         .hero-section {
             text-align: center;
-            background-color: #c3d8e5;
-            color: black;
+            background: linear-gradient(135deg, #dceaf0 0%, #c3d8e5 100%);
+            color: #102b3b;
             width: 100%;
             max-width: 100%;
-            padding: 80px 0;
+            padding: 64px 24px 72px;
         }
 
         .hero-image {
-            width: 60%;
+            width: min(100%, 1100px);
             height: auto;
-            margin-bottom: 30px;
+            display: block;
+            margin: 0 auto 26px;
+            border-radius: 8px;
+            box-shadow: 0 18px 48px rgba(16, 43, 59, .16);
         }
 
         /* Лупа */
         .img-magnifier-glass {
             position: fixed;
-            border: 3px solid #000;
+            border: 3px solid #ffffff;
             border-radius: 50%;
-            width: 300px;
-            height: 300px;
+            width: 250px;
+            height: 250px;
             overflow: hidden;
             z-index: 9999;
             pointer-events: none;
             background-repeat: no-repeat;
             display: none;
-            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+            background-color: #fff;
+            box-shadow: 0 8px 28px rgba(10, 30, 45, .35);
             margin: 0;
             padding: 0;
             transform: translateZ(0);
@@ -84,42 +90,44 @@
         .download-link {
             font-size: 18px;
             text-decoration: none;
-            color: #4a7ebb;
-            border-bottom: 1px solid #4a7ebb;
+            color: #164e70;
+            border-bottom: 1px solid currentColor;
+            font-weight: 700;
             padding-bottom: 2px;
             cursor: pointer;
             transition: 0.2s ease;
         }
         
         .download-link:hover {
-            color: #336699;
-            border-bottom-color: #336699;
+            color: #0b334c;
+            border-bottom-color: currentColor;
         }
 
         /* Обновленные стили для текстовых секций */
         .text-section {
-            background-color: white;
-            color: black;
+            background-color: #ffffff;
+            color: #243746;
         }
 
         .text-block {
             font-size: 18px;
             margin-bottom: 0;
+            line-height: 1.75;
         }
 
         /* Двухколоночный контейнер */
         .two-columns {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 60px;
+            gap: clamp(28px, 5vw, 72px);
             align-items: start;
         }
 
         /* Секция с черным фоном */
         .black-section {
-            background-color: black;
-            color: white;
-            padding: 100px 20px;
+            background-color: #102b3b;
+            color: #f5f8fa;
+            padding: 88px 20px;
         }
 
         .black-section-content {
@@ -130,7 +138,7 @@
 
         /* Секция со слайдером сравнения */
         .comparison-section {
-            background-color: black;
+            background-color: #102b3b;
             padding: 50px 20px;
         }
 
@@ -183,8 +191,8 @@
 
         /* Секция с белым фоном */
         .white-section {
-            background-color: white;
-            color: black;
+            background-color: #ffffff;
+            color: #243746;
         }
 
         /* Галерея изображений */
@@ -199,7 +207,7 @@
             width: 100%;
             height: 300px;
             object-fit: cover;
-            border-radius: 10px;
+            border-radius: 12px;
             transition: transform 0.3s ease, box-shadow 0.3s ease;
             box-shadow: 0 4px 15px rgba(0,0,0,0.1);
         }
@@ -210,8 +218,10 @@
         }
 
         h1, h2 {
-            margin-bottom: 30px;
+            margin-bottom: 28px;
             text-align: center;
+            line-height: 1.2;
+            letter-spacing: -0.02em;
         }
 
         p {
@@ -224,20 +234,23 @@
             width: 100%;
             margin: 20px 0;
             overflow: hidden;
+            min-height: 56px;
+            padding: 0 12px;
         }
         
         .top-image-container img {
             width: 150px;
             height: auto;
             display: block;
-            margin-left: auto;
-            transition: transform 0.2s ease-out;
+            margin-left: 0;
+            transition: transform 0.12s linear;
             will-change: transform;
         }
 
         .hero-section h1 {
             font-family: 'PT Sans', sans-serif;
-            font-size: 36px;
+            font-size: clamp(30px, 4vw, 46px);
+            letter-spacing: -0.03em;
         }
 
         /* Стили для автора */
@@ -249,11 +262,52 @@
             padding-top: 20px;
         }
 
+
+
+        .img-tab {
+            border-radius: 999px;
+            padding: 9px 18px;
+            margin: 0 3px;
+            color: #244454;
+            opacity: .75;
+        }
+        .img-tab.active {
+            background: #102b3b;
+            color: #fff;
+            text-decoration: none;
+        }
+        .img-tab:focus-visible, .download-link:focus-visible {
+            outline: 3px solid #e5a93d;
+            outline-offset: 4px;
+        }
+        #magnify-wrap {
+            max-width: 100%;
+            vertical-align: top;
+        }
+        .text-section {
+            border-radius: 0;
+        }
+        .text-block p:last-child { margin-bottom: 0; }
+        .author-signature {
+            color: #61727d;
+            font-size: 15px;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                transition-duration: .01ms !important;
+                animation-duration: .01ms !important;
+            }
+        }
+
         /* Адаптивность для мобильных устройств */
         @media (max-width: 768px) {
             .hero-image {
                 width: 100% !important;
+                border-radius: 4px;
             }
+            .img-magnifier-glass { display: none !important; }
+            .top-image-container img { width: 112px; }
         
             .hero-section h1 {
                 font-size: 24px;
@@ -266,8 +320,9 @@
             }
 
             .section {
-                padding: 50px 20px;
+                padding: 48px 20px;
             }
+            .hero-section { padding: 42px 14px 48px; }
 
             .black-section {
                 padding: 60px 20px;
@@ -291,6 +346,8 @@
             .text-block {
                 font-size: 16px;
             }
+            .img-tab { font-size: 15px; padding: 8px 13px; }
+            .download-link { font-size: 16px; }
         }
     </style>
 </head>
@@ -336,143 +393,140 @@
     </section>
 
     <script>
-        function initComparisonSlider() {
-            const slider = document.getElementById('comparisonSlider');
-            const handle = document.getElementById('sliderHandle');
-            const beforeImage = document.querySelector('.image-before');
-            
-            let isDragging = false;
+      document.addEventListener('DOMContentLoaded', () => {
+        const image = document.getElementById('mainImage');
+        const download = document.getElementById('downloadBtn');
+        const tabs = [...document.querySelectorAll('.img-tab')];
+        const topImage = document.getElementById('topImage');
+        const wrap = document.getElementById('magnify-wrap');
 
-            function updateSliderPosition(clientX) {
-                const rect = slider.getBoundingClientRect();
-                let position = ((clientX - rect.left) / slider.offsetWidth) * 100;
-                position = Math.max(0, Math.min(100, position));
-                beforeImage.style.clipPath = `polygon(0 0, ${position}% 0, ${position}% 100%, 0 100%)`;
-                handle.style.left = `${position}%`;
-            }
+        // Version switcher
+        const versions = {
+          v1: 'main_v1.png',
+          v2: 'main_v2.png',
+          v3: 'main_v3.png'
+        };
 
-            handle.addEventListener('mousedown', (e) => {
-                isDragging = true;
-                e.preventDefault();
+        tabs.forEach((button) => {
+          button.addEventListener('click', () => {
+            const src = versions[button.dataset.version];
+            if (!src) return;
+
+            tabs.forEach(tab => {
+              const active = tab === button;
+              tab.classList.toggle('active', active);
+              tab.setAttribute('aria-pressed', String(active));
             });
-            document.addEventListener('mouseup', () => { isDragging = false; });
-            document.addEventListener('mousemove', (e) => { if (isDragging) updateSliderPosition(e.clientX); });
 
-            handle.addEventListener('touchstart', (e) => { isDragging = true; e.preventDefault(); });
-            document.addEventListener('touchend', () => { isDragging = false; });
-            document.addEventListener('touchmove', (e) => { if (isDragging && e.touches.length > 0) updateSliderPosition(e.touches[0].clientX); });
-
-            slider.addEventListener('click', (e) => { updateSliderPosition(e.clientX); });
-        }
-
-        function magnify(imgID, zoom) {
-            if ('ontouchstart' in window || window.innerWidth < 768) {
-                return;
-            }
-            const img = document.getElementById(imgID);
-            const wrap = img.parentElement;
-        
-            const glass = document.createElement('div');
-            glass.className = 'img-magnifier-glass';
-            wrap.appendChild(glass);
-        
-            const glassSize = 150;
-            const halfSize = glassSize / 2;
-        
-            function setBackground() {
-                glass.style.backgroundImage = `url('${img.src}')`;
-                glass.style.backgroundSize = `${img.naturalWidth * zoom}px ${img.naturalHeight * zoom}px`;
-            }
-        
-            setBackground();
-            window.addEventListener('resize', setBackground);
-            img.addEventListener('load', setBackground);
-        
-            function moveMagnifier(e) {
-                e.preventDefault();
-                
-                let mouseX, mouseY;
-                if (e.touches) {
-                    mouseX = e.touches[0].clientX;
-                    mouseY = e.touches[0].clientY;
-                } else {
-                    mouseX = e.clientX;
-                    mouseY = e.clientY;
-                }
-        
-                const imgRect = img.getBoundingClientRect();
-        
-                if (mouseX < imgRect.left || mouseX > imgRect.right || 
-                    mouseY < imgRect.top || mouseY > imgRect.bottom) {
-                    glass.style.display = 'none';
-                    return;
-                }
-                glass.style.display = 'block';
-        
-                const relX = (mouseX - imgRect.left) / imgRect.width;
-                const relY = (mouseY - imgRect.top) / imgRect.height;
-        
-                const bgX = (relX * img.naturalWidth * zoom) - halfSize;
-                const bgY = (relY * img.naturalHeight * zoom) - halfSize;
-        
-                glass.style.left = `${mouseX - halfSize}px`;
-                glass.style.top = `${mouseY - halfSize}px`;
-        
-                glass.style.backgroundPosition = `-${bgX}px -${bgY}px`;
-            }
-        
-            img.addEventListener('mousemove', moveMagnifier);
-            img.addEventListener('mouseenter', () => { glass.style.display = 'block'; });
-            img.addEventListener('mouseleave', () => { glass.style.display = 'none'; });
-            
-            img.addEventListener('touchmove', moveMagnifier, { passive: false });
-            img.addEventListener('touchstart', moveMagnifier, { passive: false });
-        }
-
-        function initTopImageShift() {
-            const topImg = document.getElementById('topImage');
-            window.addEventListener('scroll', () => {
-                const shift = window.scrollY * 0.5;
-                topImg.style.transform = `translateX(${shift}px)`;
-            });
-        }
-
-        document.addEventListener('DOMContentLoaded', function() {
-            initComparisonSlider();
-            magnify('mainImage', 0.5);
-            initTopImageShift();
-
-            const images = document.querySelectorAll('img');
-            images.forEach(img => { img.loading = 'lazy'; });
+            image.src = src;
+            download.href = src;
+          });
+          button.setAttribute('aria-pressed', String(button.classList.contains('active')));
         });
 
-        document.querySelectorAll('.img-tab').forEach(btn => {
-            btn.addEventListener('click', () => {
-                document.querySelectorAll('.img-tab').forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-        
-                const version = btn.dataset.version;
-                const img = document.getElementById('mainImage');
-                const downloadBtn = document.getElementById('downloadBtn');
-        
-                const versions = {
-                  v1: 'main_v1.png',
-                  v2: 'main_v2.png',
-                  v3: 'main_v3.png',
-                };
-                
-                const src = versions[version];
-        
-                img.src = src;
-                downloadBtn.href = src;
-        
-                setTimeout(() => {
-                    const oldGlass = document.querySelector('.img-magnifier-glass');
-                    if (oldGlass) oldGlass.remove();
-                    magnify('mainImage', 0.8);
-                }, 100);
-            });
+        // Train follows page scroll, but stays within the visible track.
+        let scrollTicking = false;
+        function moveTrain() {
+          if (!topImage) return;
+          const maxShift = Math.max(0, window.innerWidth - topImage.getBoundingClientRect().width - 24);
+          const progress = Math.min(1, window.scrollY / Math.max(700, document.documentElement.scrollHeight * 0.65));
+          // Train starts in the right half and continues toward the right edge while scrolling.
+          const rightSideProgress = 0.68 + 0.32 * progress;
+          topImage.style.transform = `translateX(${maxShift * rightSideProgress}px)`;
+          scrollTicking = false;
+        }
+        window.addEventListener('scroll', () => {
+          if (!scrollTicking) {
+            window.requestAnimationFrame(moveTrain);
+            scrollTicking = true;
+          }
+        }, { passive: true });
+        window.addEventListener('resize', moveTrain);
+        moveTrain();
+
+        // Magnifier: only on pointer/desktop devices; recreated cleanly for each image version.
+        let glass = null;
+        const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+        function removeGlass() {
+          if (glass) glass.remove();
+          glass = null;
+        }
+
+        function setupMagnifier() {
+          removeGlass();
+          if (!canHover || !image || !wrap) return;
+
+          glass = document.createElement('div');
+          glass.className = 'img-magnifier-glass';
+          glass.setAttribute('aria-hidden', 'true');
+          document.body.appendChild(glass);
+
+          const zoom = 2;
+          const size = 250;
+
+          function updateBackground() {
+            if (!image.naturalWidth || !glass) return;
+            glass.style.backgroundImage = `url("${image.currentSrc || image.src}")`;
+            glass.style.backgroundSize =
+              `${image.naturalWidth * zoom}px ${image.naturalHeight * zoom}px`;
+          }
+
+          function move(e) {
+            if (!glass || !image.complete || !image.naturalWidth) return;
+            const rect = image.getBoundingClientRect();
+            const x = e.clientX;
+            const y = e.clientY;
+
+            if (x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) {
+              glass.style.display = 'none';
+              return;
+            }
+
+            const relX = (x - rect.left) / rect.width;
+            const relY = (y - rect.top) / rect.height;
+            glass.style.display = 'block';
+            // Показываем увеличенный фрагмент сбоку от курсора,
+            // чтобы курсор оставался на исходном участке карты.
+            const gap = 26;
+            let glassX = x + gap;
+            let glassY = y - size / 2;
+
+            // У края окна переносим лупу на другую сторону курсора.
+            if (glassX + size > window.innerWidth - 8) {
+              glassX = x - size - gap;
+            }
+            glassX = Math.max(8, Math.min(glassX, window.innerWidth - size - 8));
+            glassY = Math.max(8, Math.min(glassY, window.innerHeight - size - 8));
+
+            glass.style.left = `${glassX}px`;
+            glass.style.top = `${glassY}px`;
+            glass.style.backgroundPosition =
+              `${-(relX * image.naturalWidth * zoom - size / 2)}px ` +
+              `${-(relY * image.naturalHeight * zoom - size / 2)}px`;
+          }
+
+          image.addEventListener('mousemove', move);
+          image.addEventListener('mouseenter', updateBackground);
+          image.addEventListener('mouseenter', () => {
+            if (glass) glass.style.display = 'block';
+          });
+          image.addEventListener('mouseleave', () => {
+            if (glass) glass.style.display = 'none';
+          });
+          image.addEventListener('load', updateBackground);
+          updateBackground();
+        }
+
+        setupMagnifier();
+        image.addEventListener('load', () => {
+          // Keep the current magnifier aligned with the newly selected image.
+          if (glass) {
+            glass.style.backgroundImage = `url("${image.currentSrc || image.src}")`;
+            glass.style.backgroundSize = `${image.naturalWidth * 2}px ${image.naturalHeight * 2}px`;
+          }
         });
+      });
     </script>
 </body>
 </html>
