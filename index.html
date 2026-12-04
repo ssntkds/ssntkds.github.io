@@ -75,7 +75,7 @@
             width: 32px;
             height: 11px;
             box-sizing: border-box;
-            background: #005080; /* dark line color of the corridor bundle */
+            background: #2BB6EA;
             border-radius: 5px;
         }
 
@@ -135,6 +135,10 @@
             color: #fff;
             cursor: pointer;
         }
+
+        .route-editor-count { margin-top: 4px; color: var(--muted); }
+
+        .route-editor-row { display: flex; gap: 8px; }
 
         /* ---------- Hero ---------- */
         .hero-section {
@@ -799,26 +803,54 @@
 
             /* Calibration mode: ?edit — click along the rails, copy the array */
             if (/[?&]edit(&|$|=)/.test(location.search)) {
+                map.doubleClickZoom.disable(); /* dblclick would add stray points */
                 var editPts = [];
+                var editMarks = [];
                 var editLine = L.polyline([], { color: '#e5a93d', weight: 4, interactive: false }).addTo(map);
                 var panel = document.createElement('div');
                 panel.className = 'route-editor';
-                panel.innerHTML = '<strong>Route editor</strong> — click along the rails, then copy:' +
-                    '<textarea rows="6" readonly></textarea><button type="button">Copy</button>';
+                panel.innerHTML = '<strong>Route editor</strong> — click along the rails, in order from Hodoš to Koper. Zoom with the +/− buttons.' +
+                    '<div class="route-editor-count">0 points</div>' +
+                    '<textarea rows="7" readonly></textarea>' +
+                    '<div class="route-editor-row">' +
+                    '<button type="button" data-act="undo">Undo</button>' +
+                    '<button type="button" data-act="copy">Copy</button>' +
+                    '<button type="button" data-act="clear">Clear</button>' +
+                    '</div>';
                 document.body.appendChild(panel);
                 var editArea = panel.querySelector('textarea');
-                panel.querySelector('button').addEventListener('click', function () {
-                    editArea.select();
-                    try { document.execCommand('copy'); } catch (e) {}
-                });
+                var editCount = panel.querySelector('.route-editor-count');
+
+                function syncEditor() {
+                    editLine.setLatLngs(editPts.map(function (p2) { return toLatLng(p2); }));
+                    editArea.value = editPts.length ? 'var ROUTE = ' + JSON.stringify(editPts) + ';' : '';
+                    editCount.textContent = editPts.length + (editPts.length === 1 ? ' point' : ' points');
+                }
                 map.on('click', function (e) {
                     editPts.push([Math.round(e.latlng.lng), Math.round(IMAGE_SIZE - e.latlng.lat)]);
-                    editLine.setLatLngs(editPts.map(function (p2) { return toLatLng(p2); }));
-                    L.circleMarker(e.latlng, {
+                    editMarks.push(L.circleMarker(e.latlng, {
                         radius: 5, color: '#e5a93d', weight: 2, fillOpacity: 1, interactive: false
-                    }).addTo(map);
-                    editArea.value = 'var ROUTE = ' + JSON.stringify(editPts) + ';';
+                    }).addTo(map));
+                    syncEditor();
                 });
+                panel.addEventListener('click', function (e) {
+                    var act = e.target && e.target.dataset ? e.target.dataset.act : null;
+                    if (act === 'undo' && editPts.length) {
+                        editPts.pop();
+                        var m = editMarks.pop();
+                        if (m) map.removeLayer(m);
+                        syncEditor();
+                    } else if (act === 'clear') {
+                        editPts.length = 0;
+                        editMarks.forEach(function (m2) { map.removeLayer(m2); });
+                        editMarks.length = 0;
+                        syncEditor();
+                    } else if (act === 'copy') {
+                        editArea.select();
+                        try { document.execCommand('copy'); } catch (err) {}
+                    }
+                });
+                syncEditor();
             }
 
             var trainTicking = false;
