@@ -4,8 +4,8 @@ Source of [ssntkds.github.io](https://ssntkds.github.io) — the personal site o
 
 ## Current project: Zemljevid Slovenskih Železnic
 
-An unofficial schematic map of Slovenia's passenger railway network
-(2024/25 edition), designed on a 30° grid with geometry inspired by Stadler rolling stock.
+An unofficial schematic map of Slovenia's passenger railway network,
+designed on a 30° grid with geometry inspired by Stadler rolling stock.
 
 The site shows the map in a **zoomable viewer** (self-hosted Leaflet, `vendor/`),
 switches between public iterations (`v1` geographic → `v2` diagram → `v3` current),
