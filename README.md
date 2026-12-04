@@ -17,7 +17,7 @@ and links full-resolution PNG downloads.
 | --- | --- |
 | `index.html` | The landing page (HTML + CSS + JS, no build step) |
 | `main_v1..v3.png` | Full-resolution map exports (also the download files) |
-| `before.png`, `after.png` | Koper-region fragment used by the before/after slider |
+| `before.png`, `after.png` | Koper-region fragment for the comparison slider: the original map (`before`) vs. the author's diagram (`after`) |
 | `img/` | Optimized web assets (WebP maps, train sprite, OG image, icons) |
 | `vendor/` | Self-hosted [Leaflet 1.9.4](https://leafletjs.com) (BSD-2) |
 | `favicon.svg` | Site icon |
