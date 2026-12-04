@@ -899,10 +899,10 @@
                     p = Math.min(1, Math.max(0, window.scrollY / end));
                 }
                 var st = pointAt(p);
-                /* Trailing car: fixed 26 screen px behind, so the pair keeps
+                /* Trailing car: fixed 22 screen px behind, so the pair keeps
                    its visual coupling at any zoom level */
                 var scale = Math.pow(2, map.getZoom());
-                var lagFrac = (26 / scale) / routeLen;
+                var lagFrac = (22 / scale) / routeLen;
                 var st2 = pointAt(Math.max(0, p - lagFrac));
                 trainMarker.setLatLng(toLatLng(st.pt));
                 carMarker.setLatLng(toLatLng(st2.pt));
