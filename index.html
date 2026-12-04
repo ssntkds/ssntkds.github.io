@@ -684,16 +684,20 @@
             });
 
             /* ============ Train riding the map: Hodoš → Koper ============ */
-            /* Waypoints are in artwork pixels [x, y], traced programmatically
-               from the drawn rails of the CURRENT (v3) map. Inspect with ?route,
-               or rebuild by hand with ?edit: click along the rails, copy the
-               printed array, paste it below. */
+            /* Waypoints are in artwork pixels [x, y] of the CURRENT (v3) map,
+               hand-marked by the author along the drawn rails (?edit mode).
+               Inspect with ?route, rebuild any time with ?edit: click along
+               the rails, copy the printed array, paste it below. */
             var ROUTE = [
-                [4596, 492], [4188, 492], [3924, 876], [4164, 1284], [4164, 1356],
-                [3780, 2028], [3684, 2076], [3612, 2028], [3516, 2172], [3444, 2172],
-                [3300, 2868], [3252, 2916], [3180, 2868], [3228, 2940], [3180, 3036],
-                [1836, 3036], [1740, 2964], [1380, 3468], [1380, 3492], [1236, 3708],
-                [1164, 3636], [996, 3780], [996, 3852], [828, 4068], [516, 4044]
+                [4614, 492], [4171, 492], [4153, 495], [4135, 504], [4121, 523],
+                [3934, 847], [3928, 858], [3923, 875], [3922, 894], [3929, 907],
+                [4158, 1301], [4165, 1315], [4170, 1329], [4170, 1344], [4166, 1362],
+                [4158, 1374], [3225, 2994], [3217, 3009], [3208, 3022], [3195, 3037],
+                [3179, 3048], [3149, 3049], [1675, 3048], [1660, 3051], [1650, 3055],
+                [1637, 3063], [1629, 3075], [1179, 3852], [1161, 3882], [1148, 3893],
+                [1131, 3900], [1106, 3901], [998, 3901], [978, 3904], [959, 3913],
+                [950, 3925], [937, 3946], [761, 4250], [755, 4263], [745, 4276],
+                [728, 4287], [702, 4292], [433, 4292]
             ];
 
             function toLatLng(pt) { return [IMAGE_SIZE - pt[1], pt[0]]; }
