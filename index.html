@@ -859,15 +859,17 @@
 
             var trainTicking = false;
             var displayAngle = null;
+            var mapEl = document.getElementById('mapViewer');
 
             function updateTrain() {
                 var p;
                 if (forcedProgress !== null) {
                     p = forcedProgress;
                 } else {
-                    /* The whole page scroll is the journey — a slow, full ride */
-                    var doc = document.documentElement;
-                    var end = Math.max(600, doc.scrollHeight - window.innerHeight);
+                    /* Journey spans the map's own scroll span plus a little
+                       tail — arrives in Koper just after the map leaves view */
+                    var mapSpan = mapEl.offsetTop + mapEl.offsetHeight - window.innerHeight;
+                    var end = Math.max(600, mapSpan * 1.6);
                     p = Math.min(1, Math.max(0, window.scrollY / end));
                 }
                 var st = pointAt(p);
