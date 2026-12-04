@@ -72,11 +72,11 @@
 
         /* ---------- Little train riding the map on scroll ---------- */
         .map-train-rect {
-            width: 32px;
-            height: 11px;
+            width: 20px;
+            height: 8px;
             box-sizing: border-box;
             background: #2BB6EA;
-            border-radius: 5px;
+            border-radius: 4px;
         }
 
         .map-train-icon { transition: opacity .35s ease; }
@@ -639,11 +639,11 @@
                 currentVersion = id;
                 /* The scroll-train is calibrated to the current (v3) artwork only */
                 if (id === 'v3' && trainEnabled) {
-                    if (!map.hasLayer(trainMarker)) trainMarker.addTo(map);
+                    if (!trainOnMap()) addTrainToMap();
                     updateTrain();
                     applyTrainVisibility();
-                } else if (map.hasLayer(trainMarker)) {
-                    map.removeLayer(trainMarker);
+                } else if (trainOnMap()) {
+                    removeTrainFromMap();
                 }
                 if (downloadBtn) {
                     downloadBtn.href = VERSIONS[id].png;
@@ -745,17 +745,26 @@
                 }
             }
 
-            var trainMarker = L.marker(toLatLng(SMOOTH[0]), {
-                icon: L.divIcon({
+            /* Two cars: the lead unit and a trailing one, each following
+               the curve with its own rotation, like a real train */
+            function trainCarIcon() {
+                return L.divIcon({
                     className: 'map-train-icon',
                     html: '<div class="map-train-rect"></div>',
-                    iconSize: [32, 11],
-                    iconAnchor: [16, 5.5]
-                }),
-                interactive: false,
-                keyboard: false,
-                zIndexOffset: 1000
+                    iconSize: [20, 8],
+                    iconAnchor: [10, 4]
+                });
+            }
+            var trainMarker = L.marker(toLatLng(SMOOTH[0]), {
+                icon: trainCarIcon(), interactive: false, keyboard: false, zIndexOffset: 1000
             });
+            var carMarker = L.marker(toLatLng(SMOOTH[0]), {
+                icon: trainCarIcon(), interactive: false, keyboard: false, zIndexOffset: 1000
+            });
+
+            function addTrainToMap() { trainMarker.addTo(map); carMarker.addTo(map); }
+            function removeTrainFromMap() { map.removeLayer(trainMarker); map.removeLayer(carMarker); }
+            function trainOnMap() { return map.hasLayer(trainMarker); }
 
             /* "Train: on/off" toggle, persisted; the train also fades out
                automatically when you zoom in to read the map */
@@ -771,10 +780,12 @@
             }
 
             function applyTrainVisibility() {
-                var el = trainMarker.getElement();
-                if (!el) return;
                 var zoomedIn = map.getZoom() > map.getMinZoom() + 1.5;
-                el.style.opacity = (trainEnabled && !zoomedIn) ? '' : '0';
+                var visible = trainEnabled && !zoomedIn;
+                [trainMarker, carMarker].forEach(function (m) {
+                    var el = m.getElement();
+                    if (el) el.style.opacity = visible ? '' : '0';
+                });
             }
             map.on('zoom zoomend', applyTrainVisibility);
 
@@ -784,10 +795,10 @@
                     trainEnabled = !trainEnabled;
                     try { localStorage.setItem('trainHidden', trainEnabled ? '0' : '1'); } catch (e) {}
                     syncTrainToggle();
-                    if (!trainEnabled && map.hasLayer(trainMarker)) {
-                        map.removeLayer(trainMarker);
+                    if (!trainEnabled && trainOnMap()) {
+                        removeTrainFromMap();
                     } else if (trainEnabled && currentVersion === 'v3') {
-                        trainMarker.addTo(map);
+                        addTrainToMap();
                         updateTrain();
                         applyTrainVisibility();
                     }
@@ -859,7 +870,22 @@
 
             var trainTicking = false;
             var displayAngle = null;
+            var displayAngleCar = null;
             var mapEl = document.getElementById('mapViewer');
+
+            function applyRotation(marker, angle, prev) {
+                var icon = marker.getElement();
+                if (!icon) return prev;
+                var rect = icon.querySelector('.map-train-rect');
+                if (!rect) return prev;
+                var display = (prev === null) ? angle : prev;
+                var delta = angle - display;
+                while (delta > 180) delta -= 360;
+                while (delta < -180) delta += 360;
+                display += delta * 0.35;
+                rect.style.transform = 'rotate(' + display.toFixed(1) + 'deg)';
+                return display;
+            }
 
             function updateTrain() {
                 var p;
@@ -873,19 +899,15 @@
                     p = Math.min(1, Math.max(0, window.scrollY / end));
                 }
                 var st = pointAt(p);
+                /* Trailing car: fixed 26 screen px behind, so the pair keeps
+                   its visual coupling at any zoom level */
+                var scale = Math.pow(2, map.getZoom());
+                var lagFrac = (26 / scale) / routeLen;
+                var st2 = pointAt(Math.max(0, p - lagFrac));
                 trainMarker.setLatLng(toLatLng(st.pt));
-                var icon = trainMarker.getElement();
-                if (icon) {
-                    var rect = icon.querySelector('.map-train-rect');
-                    if (rect) {
-                        if (displayAngle === null) displayAngle = st.angle;
-                        var delta = st.angle - displayAngle;
-                        while (delta > 180) delta -= 360;
-                        while (delta < -180) delta += 360;
-                        displayAngle += delta * 0.35;
-                        rect.style.transform = 'rotate(' + displayAngle.toFixed(1) + 'deg)';
-                    }
-                }
+                carMarker.setLatLng(toLatLng(st2.pt));
+                displayAngle = applyRotation(trainMarker, st.angle, displayAngle);
+                displayAngleCar = applyRotation(carMarker, st2.angle, displayAngleCar);
                 trainTicking = false;
             }
 
