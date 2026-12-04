@@ -72,13 +72,68 @@
 
         /* ---------- Little train riding the map on scroll ---------- */
         .map-train-rect {
-            width: 30px;
-            height: 12px;
+            width: 32px;
+            height: 11px;
             box-sizing: border-box;
-            background: #0090b8;
-            border: 2px solid #fff;
-            border-radius: 4px;
-            box-shadow: 0 1px 5px rgba(16, 43, 59, .45);
+            background: #005080; /* dark line color of the corridor bundle */
+            border-radius: 5px;
+        }
+
+        .map-train-icon { transition: opacity .35s ease; }
+
+        .caption-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .train-toggle {
+            background: rgba(255, 255, 255, .55);
+            border: 1px solid rgba(16, 43, 59, .18);
+            border-radius: 999px;
+            padding: 4px 12px;
+            font-family: inherit;
+            font-size: 13px;
+            color: var(--ink);
+            cursor: pointer;
+        }
+
+        .train-toggle[aria-pressed="false"] { opacity: .55; }
+
+        .train-toggle:focus-visible {
+            outline: 3px solid var(--gold);
+            outline-offset: 3px;
+        }
+
+        /* ?edit route calibration panel */
+        .route-editor {
+            position: fixed;
+            right: 14px;
+            bottom: 14px;
+            z-index: 10000;
+            background: #fff;
+            border-radius: 10px;
+            padding: 12px 14px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, .25);
+            font-size: 13px;
+            max-width: 340px;
+        }
+
+        .route-editor textarea {
+            width: 100%;
+            margin: 8px 0;
+            font: 11px/1.4 monospace;
+            box-sizing: border-box;
+        }
+
+        .route-editor button {
+            padding: 5px 14px;
+            border-radius: 6px;
+            border: 1px solid var(--navy);
+            background: var(--navy);
+            color: #fff;
+            cursor: pointer;
         }
 
         /* ---------- Hero ---------- */
@@ -437,8 +492,11 @@
                     </noscript>
                 </div>
                 <div class="map-caption">
-                    <span class="map-hint">Drag to pan · scroll or pinch to zoom · double-click to fly in · keep scrolling and watch the little train ride Hodoš&nbsp;→&nbsp;Koper</span>
-                    <a id="downloadBtn" href="main_v3.png" download class="download-link" data-size="1.5">Download full-resolution PNG (1.5&nbsp;MB)</a>
+                    <span class="map-hint">Drag to pan · scroll or pinch to zoom — and keep scrolling: the little train rides Hodoš&nbsp;→&nbsp;Koper</span>
+                    <span class="caption-actions">
+                        <button id="trainToggle" class="train-toggle" type="button" aria-pressed="true">Train: on</button>
+                        <a id="downloadBtn" href="main_v3.png" download class="download-link" data-size="1.5">Download full-resolution PNG (1.5&nbsp;MB)</a>
+                    </span>
                 </div>
             </div>
         </section>
@@ -574,10 +632,12 @@
                     tab.setAttribute('aria-pressed', String(active));
                 });
                 showVersion(id);
+                currentVersion = id;
                 /* The scroll-train is calibrated to the current (v3) artwork only */
-                if (id === 'v3') {
+                if (id === 'v3' && trainEnabled) {
                     if (!map.hasLayer(trainMarker)) trainMarker.addTo(map);
                     updateTrain();
+                    applyTrainVisibility();
                 } else if (map.hasLayer(trainMarker)) {
                     map.removeLayer(trainMarker);
                 }
@@ -620,47 +680,56 @@
             });
 
             /* ============ Train riding the map: Hodoš → Koper ============ */
-            /* Waypoints are in artwork pixels [x, y] of the CURRENT (v3) map.
-               To calibrate: open the page with ?route — the polyline and
-               numbered waypoints are drawn on top; nudge the pairs below
-               by eye until the line hugs the drawn railway. */
+            /* Waypoints are in artwork pixels [x, y], traced programmatically
+               from the drawn rails of the CURRENT (v3) map. Inspect with ?route,
+               or rebuild by hand with ?edit: click along the rails, copy the
+               printed array, paste it below. */
             var ROUTE = [
-                [4590, 1500], /* Hodoš */
-                [4200, 1470], /* Murska Sobota */
-                [3900, 1495],
-                [3400, 1535], /* Pragersko */
-                [2760, 1660], /* Celje */
-                [2430, 1830], /* Zidani Most */
-                [1780, 1990], /* Ljubljana */
-                [1520, 2040],
-                [1290, 2080], /* Logatec */
-                [1120, 2160], /* Postojna */
-                [1010, 2290], /* Pivka */
-                [900, 2380],  /* Divača */
-                [840, 2520],
-                [720, 2700]   /* Koper */
+                [4596, 492], [4188, 492], [3924, 876], [4164, 1284], [4164, 1356],
+                [3780, 2028], [3684, 2076], [3612, 2028], [3516, 2172], [3444, 2172],
+                [3300, 2868], [3252, 2916], [3180, 2868], [3228, 2940], [3180, 3036],
+                [1836, 3036], [1740, 2964], [1380, 3468], [1380, 3492], [1236, 3708],
+                [1164, 3636], [996, 3780], [996, 3852], [828, 4068], [516, 4044]
             ];
 
             function toLatLng(pt) { return [IMAGE_SIZE - pt[1], pt[0]]; }
 
+            /* Mini-Metro feel: round the corners (Chaikin), then ride the
+               resulting curve at constant speed with eased rotation */
+            function chaikin(pts, iters) {
+                var out = pts;
+                for (var c = 0; c < iters; c++) {
+                    var nx = [out[0]];
+                    for (var i = 0; i < out.length - 1; i++) {
+                        var a = out[i], b = out[i + 1];
+                        nx.push([a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25]);
+                        nx.push([a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75]);
+                    }
+                    nx.push(out[out.length - 1]);
+                    out = nx;
+                }
+                return out;
+            }
+            var SMOOTH = chaikin(ROUTE, 3);
+
             var segLens = [], routeLen = 0;
-            for (var i = 1; i < ROUTE.length; i++) {
-                var rdx = ROUTE[i][0] - ROUTE[i - 1][0];
-                var rdy = ROUTE[i][1] - ROUTE[i - 1][1];
+            for (var i = 1; i < SMOOTH.length; i++) {
+                var rdx = SMOOTH[i][0] - SMOOTH[i - 1][0];
+                var rdy = SMOOTH[i][1] - SMOOTH[i - 1][1];
                 var rlen = Math.sqrt(rdx * rdx + rdy * rdy);
                 segLens.push(rlen);
                 routeLen += rlen;
             }
 
             function pointAt(p) {
-                var target = p * routeLen;
+                var target = Math.min(1, Math.max(0, p)) * routeLen;
                 for (var s = 0; s < segLens.length; s++) {
                     if (target <= segLens[s] || s === segLens.length - 1) {
                         var t = segLens[s] === 0 ? 0 : Math.min(1, target / segLens[s]);
-                        var dx = ROUTE[s + 1][0] - ROUTE[s][0];
-                        var dy = ROUTE[s + 1][1] - ROUTE[s][1];
+                        var dx = SMOOTH[s + 1][0] - SMOOTH[s][0];
+                        var dy = SMOOTH[s + 1][1] - SMOOTH[s][1];
                         return {
-                            pt: [ROUTE[s][0] + dx * t, ROUTE[s][1] + dy * t],
+                            pt: [SMOOTH[s][0] + dx * t, SMOOTH[s][1] + dy * t],
                             angle: Math.atan2(dy, dx) * 180 / Math.PI
                         };
                     }
@@ -668,45 +737,101 @@
                 }
             }
 
-            var trainMarker = L.marker(toLatLng(ROUTE[0]), {
+            var trainMarker = L.marker(toLatLng(SMOOTH[0]), {
                 icon: L.divIcon({
                     className: 'map-train-icon',
                     html: '<div class="map-train-rect"></div>',
-                    iconSize: [30, 12],
-                    iconAnchor: [15, 6]
+                    iconSize: [32, 11],
+                    iconAnchor: [16, 5.5]
                 }),
                 interactive: false,
                 keyboard: false,
                 zIndexOffset: 1000
             });
 
+            /* "Train: on/off" toggle, persisted; the train also fades out
+               automatically when you zoom in to read the map */
+            var trainEnabled = true;
+            try { trainEnabled = localStorage.getItem('trainHidden') !== '1'; } catch (e) {}
+            var currentVersion = 'v3';
+            var trainToggle = document.getElementById('trainToggle');
+
+            function syncTrainToggle() {
+                if (!trainToggle) return;
+                trainToggle.setAttribute('aria-pressed', String(trainEnabled));
+                trainToggle.textContent = trainEnabled ? 'Train: on' : 'Train: off';
+            }
+
+            function applyTrainVisibility() {
+                var el = trainMarker.getElement();
+                if (!el) return;
+                var zoomedIn = map.getZoom() > map.getMinZoom() + 1.5;
+                el.style.opacity = (trainEnabled && !zoomedIn) ? '' : '0';
+            }
+            map.on('zoom zoomend', applyTrainVisibility);
+
+            if (trainToggle) {
+                syncTrainToggle();
+                trainToggle.addEventListener('click', function () {
+                    trainEnabled = !trainEnabled;
+                    try { localStorage.setItem('trainHidden', trainEnabled ? '0' : '1'); } catch (e) {}
+                    syncTrainToggle();
+                    if (!trainEnabled && map.hasLayer(trainMarker)) {
+                        map.removeLayer(trainMarker);
+                    } else if (trainEnabled && currentVersion === 'v3') {
+                        trainMarker.addTo(map);
+                        updateTrain();
+                        applyTrainVisibility();
+                    }
+                });
+            }
+
             /* Debug override: ?train=0.5 parks the train mid-route */
             var forcedProgress = null;
             var trainParam = location.search.match(/[?&]train=([0-9]*\.?[0-9]+)/);
             if (trainParam) forcedProgress = Math.min(1, Math.max(0, parseFloat(trainParam[1])));
 
-            /* Debug overlay: ?route draws the polyline + numbered nodes */
+            /* Debug overlay: ?route draws the smoothed curve */
             if (/[?&]route(&|$|=)/.test(location.search)) {
-                L.polyline(ROUTE.map(function (pt) { return toLatLng(pt); }),
-                    { color: '#0b334c', weight: 3, dashArray: '8 8', interactive: false }).addTo(map);
-                ROUTE.forEach(function (pt, idx) {
-                    L.circleMarker(toLatLng(pt), {
-                        radius: 7, color: '#e5a93d', weight: 3, fillOpacity: 1, interactive: false
-                    }).addTo(map).bindTooltip(String(idx), { permanent: true, direction: 'top' });
+                L.polyline(SMOOTH.map(function (pt) { return toLatLng(pt); }),
+                    { color: '#e5a93d', weight: 3, dashArray: '8 8', interactive: false }).addTo(map);
+            }
+
+            /* Calibration mode: ?edit — click along the rails, copy the array */
+            if (/[?&]edit(&|$|=)/.test(location.search)) {
+                var editPts = [];
+                var editLine = L.polyline([], { color: '#e5a93d', weight: 4, interactive: false }).addTo(map);
+                var panel = document.createElement('div');
+                panel.className = 'route-editor';
+                panel.innerHTML = '<strong>Route editor</strong> — click along the rails, then copy:' +
+                    '<textarea rows="6" readonly></textarea><button type="button">Copy</button>';
+                document.body.appendChild(panel);
+                var editArea = panel.querySelector('textarea');
+                panel.querySelector('button').addEventListener('click', function () {
+                    editArea.select();
+                    try { document.execCommand('copy'); } catch (e) {}
+                });
+                map.on('click', function (e) {
+                    editPts.push([Math.round(e.latlng.lng), Math.round(IMAGE_SIZE - e.latlng.lat)]);
+                    editLine.setLatLngs(editPts.map(function (p2) { return toLatLng(p2); }));
+                    L.circleMarker(e.latlng, {
+                        radius: 5, color: '#e5a93d', weight: 2, fillOpacity: 1, interactive: false
+                    }).addTo(map);
+                    editArea.value = 'var ROUTE = ' + JSON.stringify(editPts) + ';';
                 });
             }
 
-            var mapEl = document.getElementById('mapViewer');
             var trainTicking = false;
+            var displayAngle = null;
 
             function updateTrain() {
                 var p;
                 if (forcedProgress !== null) {
                     p = forcedProgress;
                 } else {
-                    /* Journey starts at the top of the page and ends when the
-                       map has scrolled past — one constant to tune the feel */
-                    var end = Math.max(500, mapEl.offsetTop + mapEl.offsetHeight - window.innerHeight);
+                    /* The whole page scroll is the journey — a slow, full ride */
+                    var doc = document.documentElement;
+                    var end = Math.max(600, doc.scrollHeight - window.innerHeight);
                     p = Math.min(1, Math.max(0, window.scrollY / end));
                 }
                 var st = pointAt(p);
@@ -714,7 +839,14 @@
                 var icon = trainMarker.getElement();
                 if (icon) {
                     var rect = icon.querySelector('.map-train-rect');
-                    if (rect) rect.style.transform = 'rotate(' + st.angle.toFixed(1) + 'deg)';
+                    if (rect) {
+                        if (displayAngle === null) displayAngle = st.angle;
+                        var delta = st.angle - displayAngle;
+                        while (delta > 180) delta -= 360;
+                        while (delta < -180) delta += 360;
+                        displayAngle += delta * 0.35;
+                        rect.style.transform = 'rotate(' + displayAngle.toFixed(1) + 'deg)';
+                    }
                 }
                 trainTicking = false;
             }
