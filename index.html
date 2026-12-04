@@ -64,21 +64,21 @@
             margin: 0 auto;
         }
 
-        /* ---------- Header strip with the scrolling train ---------- */
-        .track-strip {
-            position: relative;
-            min-height: 64px;
-            padding: 6px 0;
-            border-bottom: 1px solid var(--line);
+        /* ---------- Shared inner container for full-bleed sections ---------- */
+        .section-inner {
+            max-width: 1200px;
+            margin: 0 auto;
         }
 
-        .track-strip img {
-            width: 170px;
-            height: auto;
-            display: block;
-            margin-left: 12px;
-            transition: transform .15s linear;
-            will-change: transform;
+        /* ---------- Little train riding the map on scroll ---------- */
+        .map-train-rect {
+            width: 30px;
+            height: 12px;
+            box-sizing: border-box;
+            background: #0090b8;
+            border: 2px solid #fff;
+            border-radius: 4px;
+            box-shadow: 0 1px 5px rgba(16, 43, 59, .45);
         }
 
         /* ---------- Hero ---------- */
@@ -191,8 +191,8 @@
 
         .download-link:hover { color: #0b334c; }
 
-        /* ---------- About ---------- */
-        .text-section { background: #fff; }
+        /* ---------- About (full-bleed white) ---------- */
+        .text-section { background: #fff; max-width: 100%; }
 
         .two-columns {
             display: grid;
@@ -315,8 +315,8 @@
             color: #b9c9d4;
         }
 
-        /* ---------- Version history ---------- */
-        .history-section { background: #fff; }
+        /* ---------- Version history (full-bleed white) ---------- */
+        .history-section { background: #fff; max-width: 100%; }
 
         .history-list {
             max-width: 760px;
@@ -400,7 +400,6 @@
             .section { padding: 48px 20px; }
             .hero-section { padding: 42px 14px 48px; }
             .compare-section { padding: 60px 20px; }
-            .track-strip img { width: 120px; }
             .map-viewer { border-radius: 4px; }
             .two-columns { grid-template-columns: 1fr; gap: 30px; }
             .author-signature { text-align: center; margin-top: 40px; }
@@ -417,14 +416,6 @@
     </style>
 </head>
 <body>
-    <!-- The train travels across the page as you scroll -->
-    <div class="track-strip">
-        <picture>
-            <source srcset="img/train.webp" type="image/webp">
-            <img src="img/train.png" alt="" aria-hidden="true" id="topTrain">
-        </picture>
-    </div>
-
     <main>
         <!-- ================= Hero: the map ================= -->
         <section class="section hero-section" id="map-section">
@@ -446,7 +437,7 @@
                     </noscript>
                 </div>
                 <div class="map-caption">
-                    <span class="map-hint">Drag to pan · scroll or pinch to zoom · double-click to fly in</span>
+                    <span class="map-hint">Drag to pan · scroll or pinch to zoom · double-click to fly in · keep scrolling and watch the little train ride Hodoš&nbsp;→&nbsp;Koper</span>
                     <a id="downloadBtn" href="main_v3.png" download class="download-link" data-size="1.5">Download full-resolution PNG (1.5&nbsp;MB)</a>
                 </div>
             </div>
@@ -454,6 +445,7 @@
 
         <!-- ================= About ================= -->
         <section class="section text-section">
+          <div class="section-inner">
             <div class="two-columns">
                 <div class="text-block">
                     <p><strong>Zemljevid Slovenskih Železnic</strong> (“Map of Slovenian Railways”) is an unofficial, non-commercial pet project. The goal: make Slovenia's passenger railway network easier to read at a glance than any timetable PDF ever could.</p>
@@ -465,6 +457,7 @@
                 </div>
             </div>
             <div class="author-signature">Map author: Timur Kushnarenko</div>
+          </div>
         </section>
 
         <!-- ================= Before / after ================= -->
@@ -489,6 +482,7 @@
 
         <!-- ================= Version history ================= -->
         <section class="section history-section" id="history">
+          <div class="section-inner">
             <h2>Version history</h2>
             <p class="section-intro">Three public iterations, one idea getting progressively simpler.</p>
             <ul class="history-list">
@@ -505,6 +499,7 @@
                     <p>v1 — The original concept: a geographic base with relief, rivers and roads, railways drawn on top.</p>
                 </li>
             </ul>
+          </div>
         </section>
     </main>
 
@@ -579,6 +574,13 @@
                     tab.setAttribute('aria-pressed', String(active));
                 });
                 showVersion(id);
+                /* The scroll-train is calibrated to the current (v3) artwork only */
+                if (id === 'v3') {
+                    if (!map.hasLayer(trainMarker)) trainMarker.addTo(map);
+                    updateTrain();
+                } else if (map.hasLayer(trainMarker)) {
+                    map.removeLayer(trainMarker);
+                }
                 if (downloadBtn) {
                     downloadBtn.href = VERSIONS[id].png;
                     downloadBtn.dataset.size = VERSIONS[id].size;
@@ -590,10 +592,6 @@
             tabs.forEach(function (tab) {
                 tab.addEventListener('click', function () { activateTab(tab.dataset.version); });
             });
-
-            var initial = (location.hash.match(/^#(v[123])$/) || [])[1] || 'v3';
-            showVersion(initial);
-            activateTab(initial);
 
             /* Preload the other versions once the browser is idle */
             function preloadOthers(activeId) {
@@ -621,33 +619,120 @@
                 }
             });
 
-            /* ============ Train: full journey across the page ============ */
-            var train = document.getElementById('topTrain');
-            var ticking = false;
+            /* ============ Train riding the map: Hodoš → Koper ============ */
+            /* Waypoints are in artwork pixels [x, y] of the CURRENT (v3) map.
+               To calibrate: open the page with ?route — the polyline and
+               numbered waypoints are drawn on top; nudge the pairs below
+               by eye until the line hugs the drawn railway. */
+            var ROUTE = [
+                [4590, 1500], /* Hodoš */
+                [4200, 1470], /* Murska Sobota */
+                [3900, 1495],
+                [3400, 1535], /* Pragersko */
+                [2760, 1660], /* Celje */
+                [2430, 1830], /* Zidani Most */
+                [1780, 1990], /* Ljubljana */
+                [1520, 2040],
+                [1290, 2080], /* Logatec */
+                [1120, 2160], /* Postojna */
+                [1010, 2290], /* Pivka */
+                [900, 2380],  /* Divača */
+                [840, 2520],
+                [720, 2700]   /* Koper */
+            ];
 
-            function moveTrain() {
-                if (!train) { ticking = false; return; }
-                var doc = document.documentElement;
-                var range = Math.max(1, doc.scrollHeight - window.innerHeight);
-                var progress = Math.min(1, Math.max(0, window.scrollY / range));
-                var maxShift = Math.max(0, window.innerWidth - train.getBoundingClientRect().width - 24);
-                train.style.transform = 'translateX(' + (progress * maxShift) + 'px)';
-                ticking = false;
+            function toLatLng(pt) { return [IMAGE_SIZE - pt[1], pt[0]]; }
+
+            var segLens = [], routeLen = 0;
+            for (var i = 1; i < ROUTE.length; i++) {
+                var rdx = ROUTE[i][0] - ROUTE[i - 1][0];
+                var rdy = ROUTE[i][1] - ROUTE[i - 1][1];
+                var rlen = Math.sqrt(rdx * rdx + rdy * rdy);
+                segLens.push(rlen);
+                routeLen += rlen;
             }
 
-            window.addEventListener('scroll', function () {
-                if (!ticking) {
-                    window.requestAnimationFrame(moveTrain);
-                    ticking = true;
+            function pointAt(p) {
+                var target = p * routeLen;
+                for (var s = 0; s < segLens.length; s++) {
+                    if (target <= segLens[s] || s === segLens.length - 1) {
+                        var t = segLens[s] === 0 ? 0 : Math.min(1, target / segLens[s]);
+                        var dx = ROUTE[s + 1][0] - ROUTE[s][0];
+                        var dy = ROUTE[s + 1][1] - ROUTE[s][1];
+                        return {
+                            pt: [ROUTE[s][0] + dx * t, ROUTE[s][1] + dy * t],
+                            angle: Math.atan2(dy, dx) * 180 / Math.PI
+                        };
+                    }
+                    target -= segLens[s];
                 }
-            }, { passive: true });
-            window.addEventListener('resize', function () {
-                if (!ticking) {
-                    window.requestAnimationFrame(moveTrain);
-                    ticking = true;
-                }
+            }
+
+            var trainMarker = L.marker(toLatLng(ROUTE[0]), {
+                icon: L.divIcon({
+                    className: 'map-train-icon',
+                    html: '<div class="map-train-rect"></div>',
+                    iconSize: [30, 12],
+                    iconAnchor: [15, 6]
+                }),
+                interactive: false,
+                keyboard: false,
+                zIndexOffset: 1000
             });
-            moveTrain();
+
+            /* Debug override: ?train=0.5 parks the train mid-route */
+            var forcedProgress = null;
+            var trainParam = location.search.match(/[?&]train=([0-9]*\.?[0-9]+)/);
+            if (trainParam) forcedProgress = Math.min(1, Math.max(0, parseFloat(trainParam[1])));
+
+            /* Debug overlay: ?route draws the polyline + numbered nodes */
+            if (/[?&]route(&|$|=)/.test(location.search)) {
+                L.polyline(ROUTE.map(function (pt) { return toLatLng(pt); }),
+                    { color: '#0b334c', weight: 3, dashArray: '8 8', interactive: false }).addTo(map);
+                ROUTE.forEach(function (pt, idx) {
+                    L.circleMarker(toLatLng(pt), {
+                        radius: 7, color: '#e5a93d', weight: 3, fillOpacity: 1, interactive: false
+                    }).addTo(map).bindTooltip(String(idx), { permanent: true, direction: 'top' });
+                });
+            }
+
+            var mapEl = document.getElementById('mapViewer');
+            var trainTicking = false;
+
+            function updateTrain() {
+                var p;
+                if (forcedProgress !== null) {
+                    p = forcedProgress;
+                } else {
+                    /* Journey starts at the top of the page and ends when the
+                       map has scrolled past — one constant to tune the feel */
+                    var end = Math.max(500, mapEl.offsetTop + mapEl.offsetHeight - window.innerHeight);
+                    p = Math.min(1, Math.max(0, window.scrollY / end));
+                }
+                var st = pointAt(p);
+                trainMarker.setLatLng(toLatLng(st.pt));
+                var icon = trainMarker.getElement();
+                if (icon) {
+                    var rect = icon.querySelector('.map-train-rect');
+                    if (rect) rect.style.transform = 'rotate(' + st.angle.toFixed(1) + 'deg)';
+                }
+                trainTicking = false;
+            }
+
+            ['scroll', 'resize'].forEach(function (ev) {
+                window.addEventListener(ev, function () {
+                    if (!trainTicking) {
+                        window.requestAnimationFrame(updateTrain);
+                        trainTicking = true;
+                    }
+                }, { passive: true });
+            });
+            updateTrain();
+
+            /* Initial version (from URL hash) — after the train exists */
+            var initial = (location.hash.match(/^#(v[123])$/) || [])[1] || 'v3';
+            showVersion(initial);
+            activateTab(initial);
 
             /* ============ Before/after comparison slider ============ */
             var view = document.getElementById('compareView');
