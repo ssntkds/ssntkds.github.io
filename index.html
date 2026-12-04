@@ -87,6 +87,7 @@
             background: linear-gradient(135deg, #dceaf0 0%, #c3d8e5 100%);
             color: var(--navy);
             width: 100%;
+            max-width: 100%; /* full-bleed gradient; overrides .section's 1200px cap */
             padding: 64px 24px 72px;
         }
 
@@ -143,18 +144,20 @@
             outline-offset: 4px;
         }
 
-        /* Zoomable map viewer */
+        /* Zoomable map viewer: exact square of the map artwork, so the
+           blue margin of the map meets the page background seamlessly */
         .map-shell {
             max-width: 1100px;
             margin: 0 auto;
         }
 
         .map-viewer {
-            height: min(78vh, 760px);
+            width: 100%;
+            aspect-ratio: 1 / 1;
             border-radius: 8px;
             overflow: hidden;
             box-shadow: 0 18px 48px rgba(16, 43, 59, .16);
-            background: #fff;
+            background: #c3d8e5;
         }
 
         .map-viewer > img { /* noscript fallback, direct child only */
@@ -398,7 +401,7 @@
             .hero-section { padding: 42px 14px 48px; }
             .compare-section { padding: 60px 20px; }
             .track-strip img { width: 120px; }
-            .map-viewer { height: min(64vh, 560px); border-radius: 6px; }
+            .map-viewer { border-radius: 4px; }
             .two-columns { grid-template-columns: 1fr; gap: 30px; }
             .author-signature { text-align: center; margin-top: 40px; }
             .history-list li { grid-template-columns: 1fr; gap: 2px; }
@@ -542,7 +545,7 @@
                 crs: L.CRS.Simple,
                 minZoom: -4,
                 maxZoom: 2.5,
-                zoomSnap: 0.25,
+                zoomSnap: 0, /* continuous zoom: image fits the container exactly */
                 zoomDelta: 0.5,
                 wheelPxPerZoomLevel: 90,
                 maxBoundsViscosity: 0.9,
